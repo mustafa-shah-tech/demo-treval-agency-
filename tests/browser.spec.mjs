@@ -179,12 +179,14 @@ test('destination drafts, traveller records, reserved settings and storage recov
   await editor.getByLabel('Destination airport').selectOption('DOH');
   await editor.getByLabel('Image').selectOption('terminal');
   await editor.getByRole('button',{name:'Save draft'}).click();
+  await expect(page.getByRole('status')).toContainText('Draft saved');
   await page.goto('destinations/');
   await expect(page.getByRole('heading',{name:'Doha connection'})).toHaveCount(0);
   await page.goto('admin/destinations/');
   await page.getByRole('button',{name:'Edit Doha connection'}).click();
   await editor.getByRole('button',{name:'Publish locally'}).click();
   await page.locator('#confirm-dialog').getByRole('button',{name:'Publish locally'}).click();
+  await expect(page.getByRole('status')).toContainText('Entry published in this browser.');
   await page.goto('destinations/');
   await expect(page.getByRole('heading',{name:'Doha connection'})).toBeVisible();
   await page.goto('admin/settings/');
