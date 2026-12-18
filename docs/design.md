@@ -1,0 +1,7 @@
+# Design system
+
+The design follows the source's cinematic aviation direction. A dusk Bosphorus cover introduces an editorial, Pakistan-first flight concierge. Palette exploration considered blue and amber aviation, green and ivory for an agency-office character, and warm slate with burgundy for a more formal magazine. Navy and warm brass give the imagery room and connect the customer site to the operations workspace. Ivory is the principal reading surface, teal identifies interactive emphasis and status uses explicit labels with distinct semantic colors.
+
+The ownable mark pairs a compass ring with a paper wing. Georgia supplies display serif typography and the platform sans stack handles reading and operation without font downloads. Public layouts alternate itinerary rows, landscape photographs, ticket-like offers, a process list and compact prose. Admin uses a fixed visual hierarchy with grouped navigation, a dense workspace, linked metric views and straightforward tables. Common tokens live in site.css and admin.css. Native dialogs, labels, focus indicators and media queries support keyboard, touch and motion preferences.
+
+Flight Centre's flight page makes quote and complex itinerary options easy to find. Bukhari Travel emphasizes Pakistan city coverage and access to a travel team. Those patterns informed the airport-first route layout and persistent quote/contact paths. Visual assets and wording are original. [Flight Centre](https://www.flightcentre.co.uk/flights) · [Bukhari Travel](https://bukharigroup.com.pk/bukhari-travels/)

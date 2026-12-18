@@ -1,0 +1,36 @@
+# Master implementation checklist
+
+## 1. Discovery
+- [x] Inspect the empty target and pin both reference revisions.
+- [x] Read reference agent instructions, requirements, architecture, UI, security, templates and acceptance gates.
+- [x] Review international and Pakistani travel agencies and document the adopted design patterns.
+- [x] Record reference conflicts and the scope of the authorized fictional launch.
+
+## 2. Foundation
+- [x] Document static architecture, design direction and security boundaries.
+- [x] Build original logo, favicon, responsive imagery and project-subpath output.
+
+## 3. Public website
+- [x] Implement and verify all public routes, navigation, page content and custom 404.
+- [x] Verify copy, images, quote entry points and responsive rendering.
+
+## 4. Inquiry and operations
+- [x] Complete inquiry validation, prefill, safe channel previews, references and persistence.
+- [x] Implement the overview, chart filters, inquiry and booking history, traveller records, CMS, settings and reset.
+- [x] Verify critical data flow and local publication in desktop and mobile browser runs.
+
+## 5. Quality controls
+- [x] Verify privacy, storage validation, metadata, noindex and output budgets.
+- [x] Run screen layout, keyboard, axe, console, dependency and cross-route checks.
+
+## 6. QA
+- [x] Review actual rendered layouts and fix accessibility defects and chart reflow.
+- [ ] Record the final cross-engine and performance results with exceptions.
+
+## 7. Delivery
+- [x] Complete setup, design, security and migration documentation.
+- [ ] Confirm the GitHub Pages source setting and latest Actions result.
+
+## 8. Release verification
+- [ ] Confirm remote main and smoke test live public, admin, assets and unknown routes.
+- [ ] Record deployed revision and final verification results. See [verification](docs/verification.md).
