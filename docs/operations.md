@@ -9,9 +9,12 @@
 | Agency email and WhatsApp delivery, phone links, social accounts and office map | Same-site previews use reserved sample contacts. There is no actual office, social profile or verified location to link. |
 | Testimonials and trust marks | Review drafts may be added in the workspace. Public reviews, affiliations and accreditations require evidence and permission. |
 | Staff-only management and approved publishing workflow | Local edit, preview, explicit publish, unpublish by saving a draft, and discard override. The active record represents either published content or a draft. Discard restores a built-in entry or removes a custom one. |
+| Offer validity, quote amounts and documents | Offer copy describes illustrative conditions. Timed validity, actual fare rules, private amounts and quote documents depend on approved production policies and data. |
 | Separate production reports, exports, staff administration and notifications | Overview includes the applicable sample analytics and interactive filters. The source marks separate reports and exports as proposed, and this local scope has no staff identities or notifications. |
 | Server validation, CSRF, abuse limits, backups, recovery and transactional audit | Local validation and sample history demonstrate the controls the UI needs. Actual security and recovery require a backend. |
 | Discoverable canonical production pages | Every HTML route uses noindex, nofollow and noarchive. The project sitemap is a route inventory kept out of robots.txt and search consoles while the demonstration is opt-out. |
+
+Canonical directory routes use trailing slashes to match GitHub Pages. The supplied static business starter is root-hosted and its form is disabled by design. This project implements its own subpath-aware generator using the same static-first profile and a browser-local form.
 
 ## Security and privacy
 

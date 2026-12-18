@@ -25,12 +25,12 @@
 
 ## 6. QA
 - [x] Review actual rendered layouts and fix accessibility defects and chart reflow.
-- [ ] Record the final cross-engine and performance results with exceptions.
+- [x] Record the final cross-engine and performance results with exceptions.
 
 ## 7. Delivery
 - [x] Complete setup, design, security and migration documentation.
-- [ ] Confirm the GitHub Pages source setting and latest Actions result.
+- [x] Confirm the GitHub Pages source setting and latest Actions result.
 
 ## 8. Release verification
-- [ ] Confirm remote main and smoke test live public, admin, assets and unknown routes.
-- [ ] Record deployed revision and final verification results. See [verification](docs/verification.md).
+- [x] Confirm remote main and smoke test live public, admin, assets and unknown routes.
+- [x] Record deployed revision and final verification results. See [verification](docs/verification.md).
