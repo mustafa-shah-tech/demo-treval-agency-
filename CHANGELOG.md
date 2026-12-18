@@ -13,3 +13,5 @@
 - Extend browser regression tests to cover the new journey and visual layout at representative viewport widths.
 
 - Rebuilt the flight navigation as a single accessible disclosure with an opaque, elevated menu, route icons, explanatory labels, consistent active states, and grouped mobile links. Added browser regression checks for positioning, keyboard navigation, dismissal and route selection.
+
+- Adopted the Universal Development Playbook's responsive navigation contract (pinned revision in design documentation), with compact desktop disclosure, active underline, native modal mobile push drawer, reduced motion, focus restoration, resize cleanup and no-script navigation fallback.

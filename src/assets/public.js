@@ -3,14 +3,37 @@ import {entries, personas, read, reset, storageKey, submit, update, validateTrip
 
 const base = document.body.dataset.base;
 const menu = document.querySelector('#site-menu');
-document.querySelector('[data-menu]').addEventListener('click',()=>menu.showModal());
-menu.addEventListener('click',event=>{if (event.target.closest('a')) menu.close();});
+const menuTrigger = document.querySelector('[data-menu]');
+const mobileViewport = window.matchMedia('(max-width: 1100px)');
+menuTrigger.hidden=false;
+menuTrigger.addEventListener('click',()=>{
+  if(!menu.open){
+    menuTrigger.setAttribute('aria-expanded','true');
+    menu.showModal();
+  }
+});
+menu.addEventListener('close',()=>{
+  menuTrigger.setAttribute('aria-expanded','false');
+  if(mobileViewport.matches && menuTrigger.isConnected) menuTrigger.focus();
+});
+menu.addEventListener('click',event=>{
+  if(event.target.closest('a') || event.target===menu && (event.clientX<menu.getBoundingClientRect().left || event.clientX>menu.getBoundingClientRect().right)) menu.close();
+});
 const flightNav=document.querySelector('[data-flight-nav]');
 const flightTrigger=flightNav.querySelector('summary');
 const closeFlightNav=()=>{flightNav.open=false;};
 document.addEventListener('pointerdown',event=>{if (flightNav.open && !flightNav.contains(event.target)) closeFlightNav();});
 document.addEventListener('focusin',event=>{if (flightNav.open && !flightNav.contains(event.target)) closeFlightNav();});
-window.matchMedia('(max-width: 1100px)').addEventListener('change',closeFlightNav);
+mobileViewport.addEventListener('change',()=>{
+  closeFlightNav();
+  if(menu.open){
+    menu.close();
+    if(!mobileViewport.matches){
+      const target=document.querySelector('.top-nav > a[aria-current="page"], .top-nav [data-active] > summary') || document.querySelector('.top-nav > a');
+      target?.focus();
+    }
+  }
+});
 flightNav.addEventListener('click',event=>{if(event.target.closest('a')) closeFlightNav();});
 flightNav.addEventListener('keydown',event=>{
   if (event.key==='Escape' && flightNav.open) {

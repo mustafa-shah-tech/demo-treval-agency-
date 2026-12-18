@@ -329,3 +329,45 @@ dialog{border-radius:18px}
 .drawer nav>a[aria-current=page]{background:#e5f1f2;color:#00525b;border-color:transparent}
 @media(max-width:600px){.header-inner{min-height:68px}}
 }
+
+/* Playbook navigation contract: semantic horizontal links, compact disclosure,
+   and a modal mobile push drawer (background is natively inert). */
+@layer layout {
+:root{--nav-drawer-width:min(88vw,360px)}
+.top-nav>a,.flight-nav>summary{position:relative;border-radius:5px;padding-inline:10px}
+.top-nav>a[aria-current=page],.flight-nav[data-active]>summary{background:transparent;color:var(--accent-dark)}
+.top-nav>a[aria-current=page]::after,.flight-nav[data-active]>summary::after{content:'';position:absolute;left:10px;right:10px;bottom:4px;height:2px;border-radius:2px;background:currentColor}
+.flight-nav[open]>summary,.top-nav>a:hover,.flight-nav>summary:hover{background:#eef5f5}
+.flight-nav>.flight-menu-panel{top:calc(100% + 10px);width:330px;padding:8px;border-radius:12px;box-shadow:0 14px 35px #081c2c24}
+.flight-menu-links{padding-top:0;gap:2px}
+.top-nav .flight-menu-link{grid-template-columns:28px minmax(0,1fr) 12px;gap:12px;min-height:64px;padding:10px 12px}
+.top-nav .flight-menu-icon{width:28px;height:28px;border-radius:0;background:transparent;color:#00616b}
+.top-nav .flight-menu-link:hover,.top-nav .flight-menu-link[aria-current=page]{background:#eef5f5}
+.fallback-nav{display:flex;gap:12px;flex-wrap:wrap;padding-block:12px}
+.fallback-nav a{min-height:44px;display:flex;align-items:center;font-size:.9rem}
+@media(min-width:1101px){.fallback-nav{display:none}}
+.public-drawer[open]{width:var(--nav-drawer-width);max-width:var(--nav-drawer-width);height:100dvh;max-height:100dvh;inset:0 0 0 auto;margin:0;padding:24px 20px max(20px,env(safe-area-inset-bottom));border-radius:16px 0 0 16px;display:flex;flex-direction:column;gap:0;overflow:auto}
+.public-drawer .dialog-head{margin-bottom:18px;align-items:center;gap:8px}
+.public-drawer .dialog-head h2{font-size:1.55rem;letter-spacing:-.035em}
+.public-drawer .dialog-head .button{padding:9px 12px;box-shadow:none}
+.public-drawer nav{margin-bottom:20px}
+.public-drawer nav>a{min-height:46px}
+.public-drawer .mobile-flight-group{background:transparent;border:0;border-left:2px solid #d9e5e9;border-radius:0;margin:4px 0 10px 10px;padding:4px 0 4px 10px}
+.public-drawer .mobile-flight-group>p{margin:4px 9px 5px}
+.public-drawer .flight-menu-link{grid-template-columns:24px minmax(0,1fr) 10px;gap:9px;min-height:54px;padding:8px}
+.public-drawer .flight-menu-icon{background:transparent;border-radius:0;width:24px;height:24px}
+.public-drawer .flight-menu-copy small{font-size:.72rem}
+.public-drawer .drawer-action{margin-top:auto;position:sticky;bottom:0;padding:10px 0 0;background:#fff}
+.public-drawer .drawer-action a{width:100%}
+.public-drawer::backdrop{background:#081c2c64}
+@media(max-width:1100px){
+  body:has(.public-drawer[open]){overflow:hidden}
+  body:has(.public-drawer[open]) .public-shell{transform:translateX(calc(-1 * var(--nav-drawer-width)))}
+  @media(prefers-reduced-motion:no-preference){
+    .public-shell{transition:transform 240ms cubic-bezier(.22,.68,.25,1)}
+    .public-drawer[open]{animation:public-drawer-in 240ms cubic-bezier(.22,.68,.25,1) both}
+    @keyframes public-drawer-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+  }
+}
+@media(prefers-reduced-motion:reduce){.public-shell,.public-drawer{transition:none!important;animation:none!important}}
+}

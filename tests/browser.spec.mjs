@@ -279,3 +279,32 @@ test('flight navigation is a polished bounded disclosure with working routes and
   await expect(page).toHaveURL(/flights\/international\/$/);
   await expect(page.locator('[data-flight-nav]')).toHaveAttribute('data-active','');
 });
+
+test('playbook mobile push navigation preserves focus and clears state on resize',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('contact/');
+  const toggle=page.locator('[data-menu]');
+  const drawer=page.getByRole('dialog',{name:'Navigation'});
+  const shell=page.locator('.public-shell');
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  const original=await shell.boundingBox();
+  await toggle.click();
+  await expect(drawer).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded','true');
+  await expect(drawer.getByRole('button',{name:'Close navigation'})).toBeFocused();
+  expect((await shell.boundingBox()).x).toBeLessThan(original.x-200);
+  await expect(drawer.getByRole('link',{name:/^Get a quote/})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  expect((await shell.boundingBox()).x).toBeCloseTo(original.x,0);
+  await toggle.click();
+  await page.setViewportSize({width:1440,height:900});
+  await expect(drawer).toBeHidden();
+  await expect(page.locator('.top-nav > a[aria-current=page]')).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});
