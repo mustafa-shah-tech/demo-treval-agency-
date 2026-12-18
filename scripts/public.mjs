@@ -66,13 +66,30 @@ export function publicTemplates(base) {
   function navLink(slug, label, active) {
     return `<a href="${url(slug)}"${slug===active ? ' aria-current="page"' : ''}>${label}</a>`;
   }
+  const flightLinks = [
+    ['flights','All flights','Find the right flight for your trip','all'],
+    ['flights/domestic','Domestic flights','Explore routes across Pakistan','domestic'],
+    ['flights/international','International flights','Discover worldwide connections','international']
+  ];
+  const navIcon = kind => {
+    const paths = {
+      all: '<path d="M22 2 9.5 14.5M22 2l-8 20-4.5-7.5L2 10l20-8Z"/>',
+      domestic: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+      international: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
+    };
+    return `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths[kind]}</svg>`;
+  };
+  const flightItem = ([path,label,description,kind],slug) => `<a class="flight-menu-link" href="${url(path)}" aria-label="${label}"${path===slug?' aria-current="page"':''}><span class="flight-menu-icon">${navIcon(kind)}</span><span class="flight-menu-copy"><strong>${label}</strong><small>${description}</small></span><span class="flight-menu-arrow" aria-hidden="true"></span></a>`;
   function desktopNav(slug) {
-    return nav.map(([path,label])=>path==='flights' ? `<div class="flight-nav">${navLink(path,label,slug)}<details data-flight-nav><summary aria-label="Flight routes"><span aria-hidden="true">⌄</span></summary><div>${navLink('flights/domestic','Domestic flights',slug)}${navLink('flights/international','International flights',slug)}</div></details></div>` : navLink(path,label,slug)).join('');
+    return nav.map(([path,label])=>path==='flights' ? `<details class="flight-nav" data-flight-nav${slug==='flights'||slug.startsWith('flights/')?' data-active':''}><summary aria-label="Flight routes"><span>Flights</span><span class="nav-chevron" aria-hidden="true"></span></summary><div class="flight-menu-panel"><div class="flight-menu-heading">Find your next flight</div><div class="flight-menu-links">${flightLinks.map(link=>flightItem(link,slug)).join('')}</div></div></details>` : navLink(path,label,slug)).join('');
+  }
+  function mobileNav(slug) {
+    return `${navLink('','Home',slug)}<div class="mobile-flight-group"><p>Flights</p>${flightLinks.map(link=>flightItem(link,slug)).join('')}</div>${nav.slice(2).concat([['faq','FAQs']]).map(([path,label])=>navLink(path,label,slug)).join('')}`;
   }
   const logo = `<a class="wordmark" href="${base}"><img src="${base}media/mark.svg" alt="" width="42" height="42"><span>Demo Travel <small>AGENCY</small></span></a>`;
   function globalLayout(slug) {
-    return `<a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner">${logo}<nav class="top-nav" aria-label="Main navigation">${desktopNav(slug)}</nav><div class="header-cta">${quote('','Get a quote')}</div><button class="menu-toggle" data-menu aria-label="Open navigation menu" aria-haspopup="dialog" aria-controls="site-menu">Menu</button></div></header>
-    <dialog id="site-menu" class="drawer" aria-labelledby="menu-title"><div class="dialog-head"><h2 id="menu-title">Navigation</h2><form method="dialog"><button class="button outline" aria-label="Close navigation">Close</button></form></div><nav aria-label="Mobile navigation">${nav.concat([['flights/domestic','Domestic flights'],['flights/international','International flights'],['faq','FAQs']]).map(([path,label])=>navLink(path,label,slug)).join('')}</nav>${quote()}</dialog>
+    return `<a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner">${logo}<nav class="top-nav" aria-label="Main navigation">${desktopNav(slug)}</nav><div class="header-cta">${quote('','Get a quote')}</div><button class="menu-toggle" data-menu aria-label="Open navigation menu" aria-haspopup="dialog" aria-controls="site-menu"><span class="hamburger-icon" aria-hidden="true"></span>Menu</button></div></header>
+    <dialog id="site-menu" class="drawer" aria-labelledby="menu-title"><div class="dialog-head"><h2 id="menu-title">Navigation</h2><form method="dialog"><button class="button outline" aria-label="Close navigation">Close</button></form></div><nav aria-label="Mobile navigation">${mobileNav(slug)}</nav>${quote()}</dialog>
     <main id="main" tabindex="-1">${website[slug]()}</main>
     <footer class="site-footer"><div class="wrap footer-grid"><div>${logo}<p>Private flight quotations for journeys from Pakistan.</p><p class="fine">Client showcase · No live bookings or payments.</p></div><nav aria-label="Flight links"><h2>Flights</h2>${anchor('flights','Flight tickets')}${anchor('flights/domestic','Domestic flights')}${anchor('flights/international','International flights')}${anchor('group-bookings','Group bookings')}</nav><nav aria-label="Agency links"><h2>Agency</h2>${anchor('about','About us')}${anchor('destinations','Destinations')}${anchor('offers','Special offers')}${anchor('faq','FAQs')}</nav><nav aria-label="Help and policies"><h2>Get in touch</h2>${anchor('contact','Contact us')}${slug==='contact'?'':'<button class="footer-channel" data-channel="WhatsApp">Preview WhatsApp</button>'}${anchor('privacy','Privacy policy')}${anchor('terms','Terms and conditions')}<a href="${base}admin/login/">Agency workspace preview</a></nav></div></footer>
     <dialog id="airport-dialog" aria-labelledby="airport-title"><div class="dialog-head"><h2 id="airport-title">Choose airport</h2><form method="dialog"><button class="button outline">Close</button></form></div><label>Search by city or airport code<input id="airport-search-input" type="search" autocomplete="off" maxlength="45" placeholder="e.g. Islamabad or ISB"></label><div class="airport-results" id="airport-results" role="group" aria-label="Matching airports"></div><p id="airport-empty" hidden>No matching airports.</p></dialog><dialog id="channel-dialog" aria-labelledby="channel-title"><div class="dialog-head"><h2 id="channel-title">Inquiry preview</h2><form method="dialog"><button class="button outline">Close</button></form></div><p>Local preview using a sample itinerary. Nothing is sent.</p><div class="message-preview"><strong data-recipient></strong><p data-message></p></div></dialog>

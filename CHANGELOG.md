@@ -11,3 +11,5 @@
 - Add aircraft hero, expanded destination photography, searchable airport selection, airport swap, traveller and cabin carry-over, service navigation and route filters.
 - Improve dashboard KPI cards, trend chart, status ring and table presentation; retain all sample operations and privacy safeguards.
 - Extend browser regression tests to cover the new journey and visual layout at representative viewport widths.
+
+- Rebuilt the flight navigation as a single accessible disclosure with an opaque, elevated menu, route icons, explanatory labels, consistent active states, and grouped mobile links. Added browser regression checks for positioning, keyboard navigation, dismissal and route selection.

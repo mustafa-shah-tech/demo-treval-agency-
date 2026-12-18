@@ -6,11 +6,17 @@ const menu = document.querySelector('#site-menu');
 document.querySelector('[data-menu]').addEventListener('click',()=>menu.showModal());
 menu.addEventListener('click',event=>{if (event.target.closest('a')) menu.close();});
 const flightNav=document.querySelector('[data-flight-nav]');
-document.addEventListener('click',event=>{if (flightNav.open && !flightNav.contains(event.target)) flightNav.open=false;});
+const flightTrigger=flightNav.querySelector('summary');
+const closeFlightNav=()=>{flightNav.open=false;};
+document.addEventListener('pointerdown',event=>{if (flightNav.open && !flightNav.contains(event.target)) closeFlightNav();});
+document.addEventListener('focusin',event=>{if (flightNav.open && !flightNav.contains(event.target)) closeFlightNav();});
+window.matchMedia('(max-width: 1100px)').addEventListener('change',closeFlightNav);
+flightNav.addEventListener('click',event=>{if(event.target.closest('a')) closeFlightNav();});
 flightNav.addEventListener('keydown',event=>{
   if (event.key==='Escape' && flightNav.open) {
     flightNav.open=false;
-    flightNav.querySelector('summary').focus();
+    flightTrigger.focus();
+    event.preventDefault();
   }
 });
 const item = (tag,text,className) => {
