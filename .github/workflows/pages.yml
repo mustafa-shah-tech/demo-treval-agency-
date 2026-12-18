@@ -39,9 +39,29 @@ jobs:
         with:
           path: dist/demo-treval-agency-
 
+  compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps "${{ matrix.browser }}"
+      - run: npm run test:browser -- --project="${{ matrix.browser }}"
+
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: verify
+    needs: [verify, compatibility]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:

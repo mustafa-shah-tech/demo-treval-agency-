@@ -4,6 +4,7 @@ const system=process.env.DTA_SYSTEM_BROWSER;
 export default defineConfig({
   testDir:'tests',
   testMatch:'browser.spec.mjs',
+  outputDir:process.env.DTA_LIVE_URL ? 'test-results/live' : 'test-results/local',
   timeout:50000,
   workers:2,
   reporter:'list',

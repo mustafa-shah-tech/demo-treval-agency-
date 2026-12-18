@@ -53,7 +53,7 @@ dialog p{margin-block:12px}
 .dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
 .message-preview{background:var(--paper);padding:16px;border-radius:var(--radius);overflow-wrap:anywhere}
 .message-button{position:fixed;z-index:3;bottom:max(16px,env(safe-area-inset-bottom));right:18px;min-height:44px;padding:8px 14px;background:var(--navy);color:white;border:1px solid #ffffff55;border-radius:30px;box-shadow:0 4px 14px #122b3822;font-size:.82rem;font-weight:690}
-.message-button span{color:var(--brass);font-size:1.15rem}
+body:has([data-inquiry] :is(input,select):focus) .message-button{visibility:hidden}
 }
 @layer layout {
 .site-header{background:var(--surface);border-bottom:1px solid var(--line)}
@@ -61,6 +61,11 @@ dialog p{margin-block:12px}
 .top-nav{display:flex;gap:clamp(10px,1.6vw,26px);align-items:center}
 .top-nav a,.drawer nav a{display:flex;align-items:center;min-height:44px;font-size:.85rem;font-weight:650;text-decoration:none;white-space:nowrap}
 .top-nav a:hover,.top-nav a[aria-current]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px;color:var(--accent-dark)}
+.flight-nav{display:flex;align-items:center}
+.flight-nav details{position:relative;z-index:4}
+.flight-nav summary{list-style:none;min-height:44px;min-width:27px;display:grid;place-items:center;cursor:pointer}
+.flight-nav summary::-webkit-details-marker{display:none}
+.flight-nav details>div{position:absolute;inset-inline-start:-36px;top:100%;min-width:188px;padding:4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:6px}
 .menu-toggle{display:none;padding:8px 13px;border-radius:6px}
 .drawer nav{display:grid;margin-bottom:20px}
 .drawer[open]{margin-inline:auto 10px;margin-top:10px;width:min(380px,calc(100% - 20px))}

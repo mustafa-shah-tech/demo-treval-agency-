@@ -154,5 +154,51 @@ test('keyboard and axe on core routes in light and dark',async({page})=>{
     await expect(page.getByRole('dialog',{name:'Navigation'})).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
+  } else {
+    const summary=page.getByText('⌄',{exact:true}).locator('..');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Domestic flights'})).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(summary).toBeFocused();
   }
+});
+
+test('destination drafts, traveller records, reserved settings and storage recovery',async({page})=>{
+  await page.goto('admin/customers/');
+  await page.getByRole('searchbox',{name:'Search travellers'}).fill('Sana');
+  await page.getByRole('button',{name:'Sana Malik'}).click();
+  await expect(page.getByRole('dialog')).toContainText('sana@traveller.example');
+  await expect(page.getByRole('dialog').getByRole('heading',{name:'Inquiry history'})).toBeVisible();
+  await page.goto('admin/destinations/');
+  await page.getByRole('button',{name:'Add destination'}).click();
+  const editor=page.locator('#record-dialog');
+  await editor.getByRole('textbox',{name:'Heading'}).fill('Doha connection');
+  await editor.getByRole('textbox',{name:'Description'}).fill('An illustration of a connecting itinerary through Doha.');
+  await editor.getByLabel('Departure airport').selectOption('KHI');
+  await editor.getByLabel('Destination airport').selectOption('DOH');
+  await editor.getByLabel('Image').selectOption('terminal');
+  await editor.getByRole('button',{name:'Save draft'}).click();
+  await page.goto('destinations/');
+  await expect(page.getByRole('heading',{name:'Doha connection'})).toHaveCount(0);
+  await page.goto('admin/destinations/');
+  await page.getByRole('button',{name:'Edit Doha connection'}).click();
+  await editor.getByRole('button',{name:'Publish locally'}).click();
+  await page.locator('#confirm-dialog').getByRole('button',{name:'Publish locally'}).click();
+  await page.goto('destinations/');
+  await expect(page.getByRole('heading',{name:'Doha connection'})).toBeVisible();
+  await page.goto('admin/settings/');
+  await page.getByRole('textbox',{name:'Desk name'}).fill('Example travel desk');
+  await page.getByRole('textbox',{name:'Sample email'}).fill('desk@travel.example');
+  await page.getByRole('button',{name:'Save settings'}).click();
+  await expect(page.getByRole('status')).toContainText('Business settings saved');
+  await page.goto('contact/');
+  await expect(page.getByRole('heading',{name:'Example travel desk'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Request your flight quote'})).toBeVisible();
+  await page.evaluate(()=>localStorage.setItem('dta-workspace-v1','{"version":0}'));
+  await page.goto('admin/');
+  await expect(page.getByRole('heading',{name:'Workspace data is unavailable'})).toBeVisible();
+  await page.getByRole('button',{name:'Reset sample data'}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Reset sample data'}).click();
+  await expect(page.getByRole('heading',{name:'Flight operations'})).toBeVisible();
 });

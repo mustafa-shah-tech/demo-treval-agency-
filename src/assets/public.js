@@ -4,6 +4,15 @@ import {entries, personas, read, reset, storageKey, submit, update, validateTrip
 const base = document.body.dataset.base;
 const menu = document.querySelector('#site-menu');
 document.querySelector('[data-menu]').addEventListener('click',()=>menu.showModal());
+menu.addEventListener('click',event=>{if (event.target.closest('a')) menu.close();});
+const flightNav=document.querySelector('[data-flight-nav]');
+document.addEventListener('click',event=>{if (flightNav.open && !flightNav.contains(event.target)) flightNav.open=false;});
+flightNav.addEventListener('keydown',event=>{
+  if (event.key==='Escape' && flightNav.open) {
+    flightNav.open=false;
+    flightNav.querySelector('summary').focus();
+  }
+});
 const item = (tag,text,className) => {
   const element=document.createElement(tag);
   if (text) element.textContent=text;
@@ -69,7 +78,8 @@ function hydrateContent() {
     }
     const faq=document.querySelector('[data-faq]');
     if (faq) {
-      const answers=published.filter(record=>record.id.startsWith('faq-'));
+      const available=published.filter(record=>record.id.startsWith('faq-'));
+      const answers=faq.dataset.faq==='featured'?available.slice(0,3):available;
       faq.replaceChildren(...answers.map(record=>{
         const details=item('details');
         details.append(item('summary',record.title),item('p',record.description));
