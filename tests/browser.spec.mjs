@@ -264,7 +264,7 @@ test('flight navigation is a polished bounded disclosure with working routes and
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x+bounds.width).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
   for(const label of ['All flights','Domestic flights','International flights']) await expect(panel.getByRole('link',{name:new RegExp('^'+label)})).toBeVisible();
-  await page.locator('h1').click();
+  await page.locator('.interior picture img').click();
   await expect(panel).toBeHidden();
   await trigger.focus();
   await page.keyboard.press('Enter');
