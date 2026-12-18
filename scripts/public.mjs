@@ -79,9 +79,9 @@ export function publicTemplates(base) {
     };
     return `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths[kind]}</svg>`;
   };
-  const flightItem = ([path,label,description,kind],slug) => `<a class="flight-menu-link" href="${url(path)}" aria-label="${label}"${path===slug?' aria-current="page"':''}><span class="flight-menu-icon">${navIcon(kind)}</span><span class="flight-menu-copy"><strong>${label}</strong><small>${description}</small></span><span class="flight-menu-arrow" aria-hidden="true"></span></a>`;
+  const flightItem = ([path,label,description,kind],slug) => `<a class="flight-menu-link" href="${url(path)}"${path===slug?' aria-current="page"':''}><span class="flight-menu-icon">${navIcon(kind)}</span><span class="flight-menu-copy"><strong>${label}</strong><small>${description}</small></span><span class="flight-menu-arrow" aria-hidden="true"></span></a>`;
   function desktopNav(slug) {
-    return nav.map(([path,label])=>path==='flights' ? `<details class="flight-nav" data-flight-nav${slug==='flights'||slug.startsWith('flights/')?' data-active':''}><summary aria-label="Flight routes"><span>Flights</span><span class="nav-chevron" aria-hidden="true"></span></summary><div class="flight-menu-panel"><div class="flight-menu-heading">Find your next flight</div><div class="flight-menu-links">${flightLinks.map(link=>flightItem(link,slug)).join('')}</div></div></details>` : navLink(path,label,slug)).join('');
+    return nav.map(([path,label])=>path==='flights' ? `<details class="flight-nav" data-flight-nav${slug==='flights'||slug.startsWith('flights/')?' data-active':''}><summary><span>Flights</span><span class="nav-chevron" aria-hidden="true"></span></summary><div class="flight-menu-panel"><div class="flight-menu-heading">Find your next flight</div><div class="flight-menu-links">${flightLinks.map(link=>flightItem(link,slug)).join('')}</div></div></details>` : navLink(path,label,slug)).join('');
   }
   function mobileNav(slug) {
     return `${navLink('','Home',slug)}<div class="mobile-flight-group"><p>Flights</p>${flightLinks.map(link=>flightItem(link,slug)).join('')}</div>${nav.slice(2).concat([['faq','FAQs']]).map(([path,label])=>navLink(path,label,slug)).join('')}`;

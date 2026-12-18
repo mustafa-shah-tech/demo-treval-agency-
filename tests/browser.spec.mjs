@@ -172,7 +172,7 @@ test('keyboard and axe on core routes in light and dark',async({page})=>{
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
   } else {
-    const summary=page.getByRole('button',{name:'Flight routes'});
+    const summary=page.locator('[data-flight-nav] > summary');
     await summary.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Domestic flights'})).toBeVisible();
@@ -241,13 +241,13 @@ test('cinematic layout stays within the viewport and exposes clear route control
 test('flight navigation is a polished bounded disclosure with working routes and mobile grouping',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('contact/');
-  const trigger=page.getByRole('button',{name:'Flight routes'});
+  const trigger=page.locator('[data-flight-nav] > summary');
   const menuToggle=page.getByRole('button',{name:'Open navigation menu'});
   if(await menuToggle.isVisible()){
     await menuToggle.click();
     const drawer=page.getByRole('dialog',{name:'Navigation'});
-    for(const label of ['All flights','Domestic flights','International flights']) await expect(drawer.getByRole('link',{name:label,exact:true})).toBeVisible();
-    await drawer.getByRole('link',{name:'Domestic flights',exact:true}).click();
+    for(const label of ['All flights','Domestic flights','International flights']) await expect(drawer.getByRole('link',{name:new RegExp('^'+label)})).toBeVisible();
+    await drawer.getByRole('link',{name:/^Domestic flights/}).click();
     await expect(page).toHaveURL(/flights\/domestic\/$/);
     return;
   }
@@ -263,19 +263,19 @@ test('flight navigation is a polished bounded disclosure with working routes and
   expect(bounds.y).toBeGreaterThan(triggerBounds.y+triggerBounds.height);
   expect(bounds.x).toBeGreaterThanOrEqual(0);
   expect(bounds.x+bounds.width).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
-  for(const label of ['All flights','Domestic flights','International flights']) await expect(panel.getByRole('link',{name:label,exact:true})).toBeVisible();
+  for(const label of ['All flights','Domestic flights','International flights']) await expect(panel.getByRole('link',{name:new RegExp('^'+label)})).toBeVisible();
   await page.locator('h1').click();
   await expect(panel).toBeHidden();
   await trigger.focus();
   await page.keyboard.press('Enter');
   await expect(panel).toBeVisible();
   await page.keyboard.press('Tab');
-  await expect(panel.getByRole('link',{name:'All flights',exact:true})).toBeFocused();
+  await expect(panel.getByRole('link',{name:/^All flights/})).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(trigger).toBeFocused();
   await trigger.click();
-  await panel.getByRole('link',{name:'International flights',exact:true}).click();
+  await panel.getByRole('link',{name:/^International flights/}).click();
   await expect(page).toHaveURL(/flights\/international\/$/);
   await expect(page.locator('[data-flight-nav]')).toHaveAttribute('data-active','');
 });
