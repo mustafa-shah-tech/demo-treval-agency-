@@ -1,0 +1,69 @@
+name: Verify and deploy Pages
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/check-build.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser -- --project=chromium --project=mobile
+      - name: Assemble project-relative Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: touch dist/demo-treval-agency-/.nojekyll
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist/demo-treval-agency-
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: publish
+      - name: Smoke test deployed public and workspace routes
+        env:
+          PAGES_URL: ${{ steps.publish.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          root="${PAGES_URL%/}"
+          for route in '' flights/ flights/domestic/ destinations/ admin/ admin/inquiries/ assets/public.js media/mark.svg; do
+            status="$(curl --retry 4 --retry-all-errors -sS -o /dev/null -w '%{http_code}' "$root/$route")"
+            test "$status" = 200
+          done
+          status="$(curl -sS -o missing.html -w '%{http_code}' "$root/nonexistent-route/")"
+          test "$status" = 404
+          grep -q 'This route is off the map' missing.html
