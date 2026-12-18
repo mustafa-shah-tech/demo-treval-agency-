@@ -92,6 +92,21 @@ test('quote validation, local reference, deduplication, drilldowns, filters, his
 test('prefill, one-way dates, contact preview and safe local publishing and reset',async({page})=>{
   await page.goto('./');
   const form=page.locator('[data-inquiry]');
+  await page.getByRole('button',{name:'Domestic',exact:true}).click();
+  await expect(page.locator('[data-destinations] .destination:visible')).toHaveCount(1);
+  await page.getByRole('button',{name:'All destinations',exact:true}).click();
+  await expect(page.locator('[data-destinations] .destination:visible')).toHaveCount(4);
+  await form.getByRole('button',{name:'Search departure airports'}).click();
+  await page.getByLabel('Search by city or airport code').fill('KHI');
+  await page.getByRole('button',{name:'Karachi (KHI)',exact:true}).click();
+  await expect(form.locator('[name=from]')).toHaveValue('KHI');
+  await form.locator('[name=to]').selectOption('LHR');
+  await form.getByRole('button',{name:'Swap departure and destination'}).click();
+  await expect(form.locator('[name=from]')).toHaveValue('LHR');
+  await expect(form.locator('[name=to]')).toHaveValue('KHI');
+  await form.getByRole('button',{name:'Swap departure and destination'}).click();
+  await form.getByLabel('Passengers').fill('3');
+  await form.getByLabel('Travel class').selectOption('Business');
   await form.getByLabel('One way').check();
   await expect(form.locator('[name=returnDate]')).toBeHidden();
   await form.locator('[name=from]').selectOption('KHI');
@@ -101,6 +116,8 @@ test('prefill, one-way dates, contact preview and safe local publishing and rese
   await expect(page.locator('[name=to]')).toHaveValue('LHR');
   await expect(page.locator('[name=departure]')).toHaveValue(dateWithOffset(31));
   await expect(page.getByLabel('One way')).toBeChecked();
+  await expect(page.getByLabel('Passengers')).toHaveValue('3');
+  await expect(page.getByLabel('Travel class')).toHaveValue('Business');
   await page.goto('contact/');
   const external=[];
   page.on('request',request=>{if (!request.url().startsWith(new URL(page.url()).origin)) external.push(request.url());});
@@ -203,4 +220,20 @@ test('destination drafts, traveller records, reserved settings and storage recov
   await page.getByRole('button',{name:'Reset sample data'}).click();
   await page.getByRole('dialog').getByRole('button',{name:'Reset sample data'}).click();
   await expect(page.getByRole('heading',{name:'Flight operations'})).toBeVisible();
+});
+
+test('cinematic layout stays within the viewport and exposes clear route controls',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const width of [320,375,768,1024,1440]) {
+    await page.setViewportSize({width,height:900});
+    for (const route of ['./','flights/','destinations/','admin/']) {
+      await page.goto(route);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),route+' at '+width).toBeLessThanOrEqual(1);
+      if (route==='./') {
+        await expect(page.getByRole('heading',{name:'Why choose us?'})).toBeVisible();
+        await expect(page.getByRole('button',{name:'Swap departure and destination'})).toBeVisible();
+      }
+      if (route==='admin/') await expect(page.getByRole('img',{name:/inquiries across five statuses/})).toBeVisible();
+    }
+  }
 });

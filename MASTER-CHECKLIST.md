@@ -34,3 +34,12 @@
 ## 8. Release verification
 - [x] Confirm remote main and smoke test live public, admin, assets and unknown routes.
 - [x] Record deployed revision and final verification results. See [verification](docs/verification.md).
+
+## 9. Cinematic Aviation Pro refinement
+- [x] Align public and admin visual direction with DESIGN-SPECIFICATION.md.
+- [x] Implement enhanced airport search, swap, traveller/cabin carry-over and route filters.
+- [x] Improve homepage services, Why Choose Us, offer presentation and destination coverage.
+- [x] Upgrade dashboard KPI and status visualizations without changing the sample data model.
+- [x] Preserve fictional-data boundaries, noindex, CSP, disabled external delivery, and route structure.
+- [x] Pass local unit and production build checks.
+- [ ] Confirm cross-browser, viewport, axe and deployment results for this revision.

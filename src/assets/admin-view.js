@@ -45,6 +45,15 @@ function chartRow(label,count,total,href) {
 function chartPanel(title,subtitle,rows) {
   return `<section class="admin-panel"><h2>${title}</h2><p class="muted">${subtitle}</p><div class="chart-rows">${rows || empty('No records in this period.')}</div></section>`;
 }
+function statusOverview(counts,total,base,start,end) {
+  let cursor=0;
+  const arcs=statuses.map(value=>{
+    const portion=total ? counts[value]/total*100 : 0;
+    const offset=cursor; cursor+=portion;
+    return portion ? `<circle class="ring-${value.toLowerCase()}" cx="60" cy="60" r="46" pathLength="100" fill="none" stroke-width="13" stroke-dasharray="${portion} ${100-portion}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"/>` : '';
+  }).join('');
+  return `<section class="admin-panel status-panel"><h2>Inquiry status</h2><p class="muted">Current status of the selected cohort</p><div class="ring-layout"><svg class="status-ring" viewBox="0 0 120 120" role="img" aria-label="${total} inquiries across five statuses"><circle class="ring-track" cx="60" cy="60" r="46" fill="none" stroke-width="13"/>${arcs}<text x="60" y="57" text-anchor="middle" class="ring-value">${total}</text><text x="60" y="71" text-anchor="middle" class="ring-caption">inquiries</text></svg><div class="ring-legend">${statuses.map(value=>`<a href="${safe(filteredUrl(base,{status:value,start,end}))}" class="ring-label"><span class="ring-dot ring-${value.toLowerCase()}" aria-hidden="true"></span><span>${value}</span><strong>${counts[value]}</strong></a>`).join('')}</div></div></section>`;
+}
 function trend(rows,range,base) {
   const days=Array.from({length:range},(_,index)=>dateWithOffset(index-range+1));
   const intervals=range>7 ? Array.from({length:Math.ceil(range/5)},(_,i)=>days.slice(i*5,i*5+5)) : days.map(day=>[day]);
@@ -68,9 +77,9 @@ export function overview(base,state,range) {
   const contact=cohort.flatMap(item=>{const first=item.history.find(entry=>entry.next==='Contacted');return first ? [(Date.parse(first.time)-Date.parse(item.created))/60000] : [];}).sort((a,b)=>a-b);
   const median = contact.length ? Math.round((contact[Math.floor((contact.length-1)/2)]+contact[Math.ceil((contact.length-1)/2)])/2)+' min' : 'Unavailable';
   const reached = cohort.filter(item=>item.history.some(event=>event.next==='Confirmed')).length;
-  return `${sectionIntro('Flight operations','A working view of sample inquiries, follow-up and upcoming departures.',`<label class="date-range">Date range <select data-range><option value="7"${range===7?' selected':''}>Last 7 days</option><option value="14"${range===14?' selected':''}>Last 14 days</option><option value="30"${range===30?' selected':''}>Last 30 days</option></select></label>`)}
-  <div class="kpis">${metrics.map(([label,count,filter])=>`<a href="${safe(filteredUrl(base,{start,end,...filter}))}"><span>${label}</span><strong>${count}</strong><span aria-hidden="true" class="metric-arrow">↗</span></a>`).join('')}</div>
-  <div class="chart-grid">${trend(cohort,range,base)}${chartPanel('Inquiry status','Current status of the selected cohort',statuses.map(value=>chartRow(value,counts[value],cohort.length,filteredUrl(base,{status:value,start,end}))).join(''))}</div>
+  return `${sectionIntro('Flight operations','Monitor incoming enquiries, follow-up and upcoming departures.',`<label class="date-range">Date range <select data-range><option value="7"${range===7?' selected':''}>Last 7 days</option><option value="14"${range===14?' selected':''}>Last 14 days</option><option value="30"${range===30?' selected':''}>Last 30 days</option></select></label>`)}
+  <div class="kpis">${metrics.map(([label,count,filter])=>`<a href="${safe(filteredUrl(base,{start,end,...filter}))}"><span>${label}</span><strong>${count}</strong><span aria-hidden="true" class="metric-arrow">${svg(label==='Inquiries'?'inquiries':label==='Confirmed'?'bookings':label==='New'?'':'offers')}</span></a>`).join('')}</div>
+  <div class="chart-grid">${trend(cohort,range,base)}${statusOverview(counts,cohort.length,base,start,end)}</div>
   <section class="admin-panel recent"><div class="panel-heading"><h2>Recent inquiries</h2><a class="arrow-link" href="${adminUrl(base,'inquiries')}">View inquiries ↗</a></div>${inquiryTable(cohort.slice().sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5))}</section>
   <div class="chart-grid even">${chartPanel('Most requested routes','Up to five origin and destination pairs',Array.from(routeCounts.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([label,count])=>chartRow(label,count,cohort.length,filteredUrl(base,{q:label.replace(' → ',' '),start,end}))).join(''))}
   ${chartPanel('Intake channels','Recorded sources, independent of contact previews',sources.map(value=>chartRow(value,cohort.filter(item=>item.source===value).length,cohort.length,filteredUrl(base,{source:value,start,end}))).join(''))}</div>

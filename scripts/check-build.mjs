@@ -34,6 +34,6 @@ for (const file of await files(root)) {
 }
 assert.equal(html,23);
 for (const [type,total] of Object.entries(totals)) assert.ok(total<=maximum[type],type+' output exceeds budget');
-const hero=(await stat(join(root,'media/istanbul.webp'))).size;
+const hero=(await stat(join(root,'media/aviation.webp'))).size;
 assert.ok(hero<=250*1024);
 console.log({html,jsBytes:totals['.js'],cssBytes:totals['.css'],heroBytes:hero});

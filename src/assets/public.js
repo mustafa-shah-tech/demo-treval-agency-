@@ -1,4 +1,4 @@
-import {agencyDate, airports, dateWithOffset, media, settings as defaults} from './catalog.js';
+import {agencyDate, airports, classes, dateWithOffset, localAirports, media, settings as defaults} from './catalog.js';
 import {entries, personas, read, reset, storageKey, submit, update, validateTrip} from './store.js';
 
 const base = document.body.dataset.base;
@@ -32,6 +32,7 @@ function cards(container,kind,records) {
   }
   container.replaceChildren(...records.map(record=>{
     const card=item('article',null,kind);
+    if (kind==='destination') card.dataset.destinationRegion=localAirports.includes(record.to)?'domestic':'international';
     const body=item('div',null,kind==='destination'?'destination-body':null);
     body.append(item('span',record.from+' → '+record.to,'route-code'),item('h3',record.title),item('p',record.description));
     if (kind==='destination') {
@@ -65,7 +66,7 @@ function hydrateContent() {
     if (!state.overrides[kind].length) continue;
     const published=entries(state,kind).filter(record=>record.published);
     for (const container of document.querySelectorAll('[data-'+kind+']')) {
-      const display=container.dataset[kind]==='featured' ? published.slice(0,kind==='destinations'?3:2) : published;
+      const display=container.dataset[kind]==='featured' ? published.slice(0,kind==='destinations'?4:2) : published;
       cards(container,kind==='destinations'?'destination':'ticket',display);
     }
   }
@@ -91,6 +92,13 @@ function hydrateContent() {
   for (const element of document.querySelectorAll('[data-setting]')) element.textContent=state.settings[element.dataset.setting];
 }
 hydrateContent();
+for (const button of document.querySelectorAll('[data-destination-filter]')) {
+  button.addEventListener('click',()=>{
+    const section=button.closest('.section');
+    for(const choice of section.querySelectorAll('[data-destination-filter]')) choice.setAttribute('aria-pressed',String(choice===button));
+    for(const card of section.querySelectorAll('[data-destination-region]')) card.hidden=button.dataset.destinationFilter!=='all' && card.dataset.destinationRegion!==button.dataset.destinationFilter;
+  });
+}
 window.addEventListener('storage',event=>{if (event.key===storageKey || event.key===null) location.reload();});
 
 const channel=document.querySelector('#channel-dialog');
@@ -117,6 +125,31 @@ const form=document.querySelector('[data-inquiry]');
 if (form) {
   const compact=form.hasAttribute('data-compact');
   const controls=form.elements;
+  const airportDialog=document.querySelector('#airport-dialog');
+  const airportInput=document.querySelector('#airport-search-input');
+  const airportResults=document.querySelector('#airport-results');
+  const airportEmpty=document.querySelector('#airport-empty');
+  let airportField='from';
+  function renderAirports(){
+    const query=airportInput.value.trim().toLowerCase();
+    const matches=Object.entries(airports).filter(([code,city])=>(city+' '+code).toLowerCase().includes(query));
+    airportResults.replaceChildren(...matches.map(([code,city])=>{
+      const choice=item('button',city+' ('+code+')','airport-choice');
+      choice.type='button';
+      choice.addEventListener('click',()=>{controls[airportField].value=code;airportDialog.close();});
+      return choice;
+    }));
+    airportEmpty.hidden=matches.length>0;
+  }
+  airportInput.addEventListener('input',renderAirports);
+  for(const search of form.querySelectorAll('[data-airport-search]')){
+    search.addEventListener('click',()=>{
+      airportField=search.dataset.airportSearch;
+      airportDialog.querySelector('h2').textContent=airportField==='from'?'Choose departure airport':'Choose destination airport';
+      airportInput.value='';renderAirports();airportDialog.showModal();airportInput.focus();
+    });
+  }
+
   const feedback=form.querySelector('[role=status]');
   const parameters=new URLSearchParams(location.search);
   const group=!compact && parameters.get('group')==='1';
@@ -130,8 +163,11 @@ if (form) {
       try {
         const raw=sessionStorage.getItem(draftKey);
         sessionStorage.removeItem(draftKey);
-        const draft=validateTrip(JSON.parse(raw),{now:new Date()});
+        const saved=JSON.parse(raw);
+        const draft=validateTrip({from:saved.from,to:saved.to,departure:saved.departure,returnDate:saved.returnDate,trip:saved.trip},{now:new Date()});
         for (const field of ['from','to','departure','returnDate','trip']) controls[field].value=draft[field];
+        if(Number.isInteger(saved.passengers)&&saved.passengers>=1&&saved.passengers<=99) controls.passengers.value=String(saved.passengers);
+        if(classes.includes(saved.cabin)) controls.cabin.value=saved.cabin;
       } catch { /* Allow manual entry if the session draft was cleared or invalid. */ }
       history.replaceState(null,'',location.pathname+'#inquiry');
     }
@@ -156,6 +192,11 @@ if (form) {
     controls.returnDate.required=isReturn;
     form.querySelector('[data-return]').hidden=!isReturn;
   }
+  form.querySelector('[data-swap]')?.addEventListener('click',()=>{
+    const previous=controls.from.value;
+    controls.from.value=controls.to.value;
+    controls.to.value=previous;
+  });
   controls.departure.addEventListener('change',syncDates);
   for (const radio of controls.trip) radio.addEventListener('change',syncDates);
   syncDates();
@@ -176,7 +217,7 @@ if (form) {
       validateTrip(itinerary,{now:new Date()});
       if (compact) {
         let query='?continue=1';
-        try { sessionStorage.setItem(draftKey,JSON.stringify(itinerary)); }
+        try { sessionStorage.setItem(draftKey,JSON.stringify({...itinerary,passengers:Number(controls.passengers.value),cabin:controls.cabin.value})); }
         catch { query='?'+new URLSearchParams({from:itinerary.from,to:itinerary.to}); }
         location.assign(base+'flights/'+query+'#inquiry');
         return;
